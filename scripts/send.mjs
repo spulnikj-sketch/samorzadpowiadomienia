@@ -1,4 +1,5 @@
-import webpush from 'web-push';
+import * as wp from 'web-push';
+const webpush = wp.default ?? wp;
 const {SUPABASE_URL:U,SUPABASE_SERVICE_KEY:K,VAPID_PUBLIC:P,VAPID_PRIVATE:S,VAPID_SUBJECT:J}=process.env;
 webpush.setVapidDetails(J,P,S);
 const H={apikey:K,Authorization:'Bearer '+K};
