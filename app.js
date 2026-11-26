@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),DAY=864e5;let token=null,actions=[];
 try{token=sessionStorage.getItem('t')}catch(_){}
 async function api(path,o={}){const h={apikey:C.key,'Content-Type':'application/json'};if(o.auth&&token)h.Authorization='Bearer '+token;
 const r=await fetch(C.url+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined});
-if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e}const t=await r.text();return t?JSON.parse(t):null}
+const t=await r.text();if(!r.ok){const e=new Error(r.status);e.status=r.status;e.msg=t;throw e}return t?JSON.parse(t):null}
 const iso=d=>d.toLocaleDateString('sv');const until=s=>Math.round((new Date(s+'T12:00:00')-new Date(iso(new Date())+'T12:00:00'))/DAY);
 const esc=t=>{const d=document.createElement('div');d.textContent=t;return d.innerHTML};
 const pretty=s=>new Date(s+'T12:00:00').toLocaleDateString('pl-PL',{day:'numeric',month:'long'});
@@ -21,7 +21,7 @@ function expired(){token=null;try{sessionStorage.removeItem('t')}catch(_){}show(
 $('add').onclick=async()=>{const name=$('nm').value.trim(),date=$('dt').value;if(!name||!date){$('aerr').textContent='Wpisz nazwę i wybierz datę.';return}
 if(until(date)<0){$('aerr').textContent='Ta data już minęła.';return}
 const reminders=[...document.querySelectorAll('.ch input:checked')].map(c=>+c.value).sort((a,b)=>b-a);
-try{await api('/rest/v1/actions',{method:'POST',auth:1,body:{name,date,reminders}});$('nm').value='';$('dt').value='';$('aerr').textContent='Dodano: '+name+'.';load()}catch(e){e.status===401?expired():$('aerr').textContent='Nie udało się dodać akcji.'}};
+try{await api('/rest/v1/actions',{method:'POST',auth:1,body:{name,date,reminders}});$('nm').value='';$('dt').value='';$('aerr').textContent='Dodano: '+name+'.';load()}catch(e){e.status===401?expired():$('aerr').textContent='Nie udało się dodać akcji. Kod '+e.status+': '+String(e.msg||e.message).slice(0,250)}};
 $('alist').onclick=async e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;try{await api('/rest/v1/actions?id=eq.'+id,{method:'DELETE',auth:1});load()}catch(x){x.status===401&&expired()}};
 const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
